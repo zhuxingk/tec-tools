@@ -1,0 +1,8 @@
+{
+  "name": "协议选择器",
+  "description": "网络协议选择工具，支持多层协议选择和科普功能",
+  "category": "网络工具",
+  "icon": "🌐",
+  "height": 800,
+  "scrolling": true
+}

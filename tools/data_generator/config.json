@@ -1,0 +1,8 @@
+{
+  "name": "测试数据生成器",
+  "description": "快速生成各种格式的测试数据",
+  "category": "数据工具",
+  "icon": "📊",
+  "height": 700,
+  "scrolling": true
+}
