@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>协议选择器 - 带科普功能</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f9fafb;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+    }
+
+    .header-card {
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      font-size: 14px;
+      background: #f3f4f6;
+      color: #6b7280;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* 配置面板样式 */
+    .config-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .config-title {
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .config-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #3b82f6;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .config-label {
+      font-size: 14px;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    /* 工具提示样式 */
+    .tooltip {
+      position: absolute;
+      background: #1f2937;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      max-width: 300px;
+      z-index: 1000;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+      pointer-events: none;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .tooltip::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 5px solid #1f2937;
+    }
+
+    .tooltip-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #60a5fa;
+    }
+
+    .tooltip-category {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tooltip-description {
+      margin-bottom: 8px;
+    }
+
+    .tooltip-example {
+      font-size: 12px;
+      color: #d1d5db;
+      font-style: italic;
+    }
+
+    /* 协议按钮悬停效果 */
+    .protocol-btn, .protocol-item {
+      position: relative;
+    }
+
+    .protocol-btn.has-tooltip:hover,
+    .protocol-item.has-tooltip:hover {
+      background-color: #eff6ff !important;
+      border-color: #3b82f6;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+    }
+
+    .summary-card {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .summary-count {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e40af;
+    }
+
+    .clear-link {
+      font-size: 12px;
+      color: #2563eb;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .clear-link:hover {
+      color: #1d4ed8;
+    }
+
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .tag-custom {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .tag-remove {
+      margin-left: 4px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .tag-remove:hover {
+      color: #374151;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .protocol-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+    }
+
+    .protocol-header {
+      padding: 16px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .protocol-header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .protocol-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .protocol-icon {
+      font-size: 18px;
+    }
+
+    .protocol-name {
+      font-weight: 500;
+      color: #1f2937;
+    }
+
+    .protocol-count {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .protocol-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-clear {
+      color: #dc2626;
+      background: transparent;
+    }
+
+    .btn-clear:hover {
+      background: #fef2f2;
+    }
+
+    .btn-select {
+      color: #2563eb;
+      background: transparent;
+    }
+
+    .btn-select:hover {
+      background: #eff6ff;
+    }
+
+    .btn-toggle {
+      padding: 4px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+
+    .btn-toggle:hover {
+      color: #6b7280;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #3b82f6;
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    .protocol-list {
+      padding: 16px;
+    }
+
+    .compact-view {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .protocol-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .protocol-btn-unselected {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .protocol-btn-unselected:hover {
+      background: #e5e7eb;
+    }
+
+    .protocol-btn-selected {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .detailed-view {
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .protocol-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .protocol-item:hover {
+      background: #f9fafb;
+    }
+
+    .protocol-checkbox {
+      width: 12px;
+      height: 12px;
+    }
+
+    .protocol-label {
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .custom-card {
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .custom-title {
+      font-weight: 500;
+      color: #1f2937;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .custom-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .custom-input {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-large {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel {
+      border: 1px solid #d1d5db;
+      color: #374151;
+      background: white;
+    }
+
+    .btn-cancel:hover {
+      background: #f9fafb;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* 配置面板折叠动画 */
+    .config-panel.collapsed {
+      max-height: 60px;
+      overflow: hidden;
+    }
+
+    .config-panel.expanded {
+      max-height: 500px;
+      transition: max-height 0.3s ease-in-out;
+    }
+
+    .config-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部卡片 -->
+    <div class="card header-card">
+      <div class="header-content">
+        <div>
+          <h1 class="title">协议选择器</h1>
+          <p class="subtitle">选择需要的网络协议，支持多层协议选择和自定义协议</p>
+        </div>
+        <div class="header-controls">
+          <button class="btn" onclick="toggleConfig()" id="configToggle">⚙️ 配置</button>
+          <button class="btn" onclick="toggleViewMode()" id="viewToggle">详细视图</button>
+        </div>
+      </div>
+
+      <!-- 配置面板 -->
+      <div class="config-panel collapsed" id="configPanel">
+        <div class="config-title config-toggle" onclick="toggleConfig()">
+          ⚙️ 显示设置 <span id="configArrow">▼</span>
+        </div>
+        <div class="config-options">
+          <div class="config-item">
+            <label class="switch">
+              <input type="checkbox" id="showTooltips" checked onchange="toggleTooltips()">
+              <span class="slider"></span>
+            </label>
+            <label class="config-label" for="showTooltips">显示协议科普</label>
+          </div>
+          <div class="config-item">
+            <label class="switch">
+              <input type="checkbox" id="showCategories" checked onchange="toggleCategories()">
+              <span class="slider"></span>
+            </label>
+            <label class="config-label" for="showCategories">显示协议分类</label>
+          </div>
+          <div class="config-item">
+            <label class="switch">
+              <input type="checkbox" id="showExamples" checked onchange="toggleExamples()">
+              <span class="slider"></span>
+            </label>
+            <label class="config-label" for="showExamples">显示使用示例</label>
+          </div>
+          <div class="config-item">
+            <label class="switch">
+              <input type="checkbox" id="autoExpand" onchange="toggleAutoExpand()">
+              <span class="slider"></span>
+            </label>
+            <label class="config-label" for="autoExpand">自动展开所有层</label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 搜索栏 -->
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="搜索协议..." onkeyup="handleSearch(this.value)">
+      </div>
+
+      <!-- 已选择协议摘要 -->
+      <div id="summary" class="summary-card hidden">
+        <div class="summary-header">
+          <span class="summary-count" id="summaryCount">已选择 0 个协议</span>
+          <span class="clear-link" onclick="clearAll()">清空全部</span>
+        </div>
+        <div class="tag-container" id="summaryTags"></div>
+      </div>
+    </div>
+
+    <!-- 协议层卡片网格 -->
+    <div class="grid" id="protocolGrid"></div>
+
+    <!-- 自定义协议卡片 -->
+    <div class="card custom-card">
+      <h3 class="custom-title">⚙️ 自定义协议</h3>
+      <div class="custom-input-row">
+        <input type="text" class="custom-input" placeholder="输入自定义协议名称..." id="customInput" onkeypress="handleCustomKeyPress(event)">
+        <button class="btn btn-success" onclick="addCustomProtocol()">➕</button>
+      </div>
+      <div class="tag-container" id="customTags"></div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions">
+      <button class="btn-large btn-cancel">取消</button>
+      <button class="btn-large btn-primary" id="confirmBtn">确认选择 (0)</button>
+    </div>
+  </div>
+
+  <!-- 工具提示 -->
+  <div class="tooltip" id="tooltip">
+    <div class="tooltip-category" id="tooltipCategory"></div>
+    <div class="tooltip-title" id="tooltipTitle"></div>
+    <div class="tooltip-description" id="tooltipDescription"></div>
+    <div class="tooltip-example" id="tooltipExample"></div>
+  </div>
+
+  <script>
+    // 全局状态
+    let selectedProtocols = new Set();
+    let customProtocols = [];
+    let expandedLayers = new Set();
+    let viewMode = 'compact';
+    let searchTerm = '';
+    let showTooltips = true;
+    let showCategories = true;
+    let showExamples = true;
+    let autoExpand = false;
+
+    // 协议科普数据
+    const protocolInfo = {
+      // 应用层协议
+      'HTTP': {
+        category: '应用层',
+        description: '超文本传输协议，用于在网络上传输网页内容。是互联网的基础协议之一。',
+        example: '当你访问网站时，浏览器就是通过HTTP协议获取网页内容的'
+      },
+      'HTTPS': {
+        category: '应用层',
+        description: '安全的HTTP协议，在HTTP基础上增加了SSL/TLS加密层，保护数据传输安全。',
+        example: '网上银行、购物网站等需要保护用户隐私的网站都使用HTTPS'
+      },
+      'FTP': {
+        category: '应用层',
+        description: '文件传输协议，专门用于在网络上传输文件。支持上传、下载、删除等文件操作。',
+        example: '网站管理员上传网页文件到服务器，或从服务器下载日志文件'
+      },
+      'SFTP': {
+        category: '应用层',
+        description: '安全文件传输协议，基于SSH的加密文件传输，比传统FTP更安全。',
+        example: '企业内部安全地传输敏感文档和数据文件'
+      },
+      'SSH': {
+        category: '应用层',
+        description: '安全外壳协议，用于加密的远程登录和命令执行。是管理远程服务器的标准方式。',
+        example: '系统管理员远程登录Linux服务器进行维护操作'
+      },
+      'Telnet': {
+        category: '应用层',
+        description: '远程终端协议，用于远程登录，但数据传输不加密，现在较少使用。',
+        example: '早期用于远程管理网络设备，现已被SSH替代'
+      },
+      'SMTP': {
+        category: '应用层',
+        description: '简单邮件传输协议，用于发送电子邮件。是电子邮件系统的核心协议。',
+        example: '当你发送邮件时，邮件客户端通过SMTP协议将邮件发送到邮件服务器'
+      },
+      'POP3': {
+        category: '应用层',
+        description: '邮局协议第3版，用于从邮件服务器下载邮件到本地客户端。',
+        example: 'Outlook等邮件客户端使用POP3从邮件服务器下载邮件'
+      },
+      'IMAP': {
+        category: '应用层',
+        description: '互联网邮件访问协议，允许在多个设备间同步邮件，邮件保存在服务器上。',
+        example: '在手机和电脑上都能看到相同的邮件，删除一个设备上的邮件，其他设备也会同步删除'
+      },
+      'DNS': {
+        category: '应用层',
+        description: '域名系统，将人类可读的域名转换为IP地址。是互联网的"电话簿"。',
+        example: '当你输入www.baidu.com时，DNS将其转换为具体的IP地址如39.156.66.10'
+      },
+      'DHCP': {
+        category: '应用层',
+        description: '动态主机配置协议，自动为网络设备分配IP地址和网络配置。',
+        example: '你的手机连接WiFi时，路由器通过DHCP自动给手机分配IP地址'
+      },
+      'SNMP': {
+        category: '应用层',
+        description: '简单网络管理协议，用于监控和管理网络设备的状态和性能。',
+        example: '网络管理员使用SNMP监控路由器的流量、温度等状态信息'
+      },
+      'LDAP': {
+        category: '应用层',
+        description: '轻量级目录访问协议，用于访问和维护分布式目录信息服务。',
+        example: '企业使用LDAP管理员工账号，实现统一身份认证'
+      },
+      'NTP': {
+        category: '应用层',
+        description: '网络时间协议，用于在网络中同步计算机的时间。',
+        example: '你的电脑自动从时间服务器获取准确时间，保持时钟同步'
+      },
+      'WebSocket': {
+        category: '应用层',
+        description: '全双工通信协议，允许服务器主动向客户端推送数据。',
+        example: '在线聊天、股票行情、在线游戏等需要实时数据推送的应用'
+      },
+      'MQTT': {
+        category: '应用层',
+        description: '消息队列遥测传输协议，专为物联网设备设计的轻量级消息协议。',
+        example: '智能家居设备之间的通信，如温度传感器向手机APP发送数据'
+      },
+      'REST': {
+        category: '应用层',
+        description: '表述性状态转移，一种软件架构风格，常用于Web API设计。',
+        example: '移动APP通过REST API从服务器获取用户信息、发布动态等'
+      },
+      'GraphQL': {
+        category: '应用层',
+        description: 'API查询语言，允许客户端精确指定需要的数据，避免过度获取。',
+        example: '前端只需要用户姓名和头像，GraphQL可以只返回这两个字段'
+      },
+
+      // 会话层协议
+      'NetBIOS': {
+        category: '会话层',
+        description: '网络基本输入输出系统，提供网络中计算机之间的通信服务。',
+        example: 'Windows网络中的文件共享和打印机共享功能'
+      },
+      'RPC': {
+        category: '会话层',
+        description: '远程过程调用，允许程序调用另一台计算机上的程序，就像调用本地程序一样。',
+        example: '分布式系统中，前端服务调用后端服务的业务逻辑'
+      },
+      'PPTP': {
+        category: '会话层',
+        description: '点对点隧道协议，用于建立VPN连接，但安全性较低。',
+        example: '早期的VPN连接方式，现在多被更安全的协议替代'
+      },
+      'L2TP': {
+        category: '会话层',
+        description: '第二层隧道协议，通常与IPSec结合使用，提供安全的VPN连接。',
+        example: '企业员工在家通过L2TP/IPSec VPN安全访问公司内网'
+      },
+      'SOCKS': {
+        category: '会话层',
+        description: '防火墙安全会话转换协议，用于代理服务器和客户端之间的通信。',
+        example: '通过SOCKS代理访问被防火墙阻挡的网站'
+      },
+
+      // 数据链路层协议
+      'Ethernet': {
+        category: '数据链路层',
+        description: '以太网协议，最常用的局域网技术，定义了网络设备如何在物理媒介上通信。',
+        example: '你的电脑通过网线连接路由器时使用的就是以太网协议'
+      },
+      'WiFi': {
+        category: '数据链路层',
+        description: '无线局域网技术，基于IEEE 802.11标准，提供无线网络连接。',
+        example: '手机、笔记本电脑通过WiFi连接到无线路由器上网'
+      },
+      'Bluetooth': {
+        category: '数据链路层',
+        description: '短距离无线通信技术，用于连接各种电子设备。',
+        example: '无线耳机、无线鼠标、手机与汽车的连接'
+      },
+      'PPP': {
+        category: '数据链路层',
+        description: '点对点协议，用于在两个网络节点之间建立直接连接。',
+        example: '拨号上网时，调制解调器与ISP之间的连接'
+      },
+      'HDLC': {
+        category: '数据链路层',
+        description: '高级数据链路控制协议，用于点对点和多点链路的数据传输。',
+        example: '专线网络中路由器之间的连接'
+      },
+      'Frame Relay': {
+        category: '数据链路层',
+        description: '帧中继协议，一种高效的广域网协议，适用于连接多个地点。',
+        example: '企业总部与各分支机构之间的网络连接'
+      },
+      'ATM': {
+        category: '数据链路层',
+        description: '异步传输模式，使用固定长度的信元进行高速数据传输。',
+        example: '电信运营商的骨干网络传输'
+      }
+    };
+
+    // 协议数据
+    const protocolLayers = {
+      session: {
+        name: '会话层',
+        icon: '🔗',
+        protocols: ['NetBIOS', 'RPC', 'PPTP', 'L2TP', 'SOCKS']
+      },
+      data: {
+        name: '数据链路层',
+        icon: '📡', 
+        protocols: ['Ethernet', 'PPP', 'HDLC', 'Frame Relay', 'ATM', 'WiFi', 'Bluetooth']
+      },
+      application: {
+        name: '应用层协议',
+        icon: '🌐',
+        protocols: [
+          'HTTP', 'HTTPS', 'FTP', 'SFTP', 'SSH', 'Telnet', 'SMTP', 'POP3', 'IMAP',
+          'DNS', 'DHCP', 'SNMP', 'LDAP', 'NTP', 'TFTP', 'SIP', 'RTP', 'RTSP',
+          'WebSocket', 'MQTT', 'CoAP', 'AMQP', 'XMPP', 'IRC', 'NNTP', 'Gopher',
+          'RTMP', 'HLS', 'DASH', 'WebRTC', 'GraphQL', 'gRPC', 'REST', 'SOAP'
+        ]
+      }
+    };
+
+    // 工具提示相关函数
+    function showTooltip(event, protocol) {
+      if (!showTooltips) return;
+      
+      const info = protocolInfo[protocol];
+      if (!info) return;
+
+      const tooltip = document.getElementById('tooltip');
+      const categoryEl = document.getElementById('tooltipCategory');
+      const titleEl = document.getElementById('tooltipTitle');
+      const descriptionEl = document.getElementById('tooltipDescription');
+      const exampleEl = document.getElementById('tooltipExample');
+
+      categoryEl.textContent = showCategories ? info.category : '';
+      categoryEl.style.display = showCategories ? 'block' : 'none';
+      
+      titleEl.textContent = protocol;
+      descriptionEl.textContent = info.description;
+      
+      exampleEl.textContent = showExamples ? `示例：${info.example}` : '';
+      exampleEl.style.display = showExamples ? 'block' : 'none';
+
+      // 定位工具提示
+      const rect = event.target.getBoundingClientRect();
+      tooltip.style.left = rect.left + (rect.width / 2) - 150 + 'px';
+      tooltip.style.top = rect.top - 10 + 'px';
+      
+      tooltip.classList.add('show');
+    }
+
+    function hideTooltip() {
+      const tooltip = document.getElementById('tooltip');
+      tooltip.classList.remove('show');
+    }
+
+    // 配置相关函数
+    function toggleConfig() {
+      const panel = document.getElementById('configPanel');
+      const arrow = document.getElementById('configArrow');
+      const isCollapsed = panel.classList.contains('collapsed');
+      
+      if (isCollapsed) {
+        panel.classList.remove('collapsed');
+        panel.classList.add('expanded');
+        arrow.textContent = '▲';
+      } else {
+        panel.classList.remove('expanded');
+        panel.classList.add('collapsed');
+        arrow.textContent = '▼';
+      }
+    }
+
+    function toggleTooltips() {
+      showTooltips = document.getElementById('showTooltips').checked;
+    }
+
+    function toggleCategories() {
+      showCategories = document.getElementById('showCategories').checked;
+    }
+
+    function toggleExamples() {
+      showExamples = document.getElementById('showExamples').checked;
+    }
+
+    function toggleAutoExpand() {
+      autoExpand = document.getElementById('autoExpand').checked;
+      if (autoExpand) {
+        // 展开所有层
+        expandedLayers = new Set(Object.keys(protocolLayers));
+      } else {
+        // 折叠所有层
+        expandedLayers.clear();
+      }
+      renderProtocolGrid();
+    }
+
+    // 过滤协议
+    function getFilteredLayers() {
+      if (!searchTerm) return protocolLayers;
+      
+      const filtered = {};
+      Object.entries(protocolLayers).forEach(([key, layer]) => {
+        const filteredProtocols = layer.protocols.filter(protocol =>
+          protocol.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        if (filteredProtocols.length > 0) {
+          filtered[key] = { ...layer, protocols: filteredProtocols };
+        }
+      });
+      return filtered;
+    }
+
+    // 切换协议选择
+    function toggleProtocol(protocol) {
+      if (selectedProtocols.has(protocol)) {
+        selectedProtocols.delete(protocol);
+      } else {
+        selectedProtocols.add(protocol);
+      }
+      updateUI();
+    }
+
+    // 切换层展开状态
+    function toggleLayer(layerKey) {
+      if (expandedLayers.has(layerKey)) {
+        expandedLayers.delete(layerKey);
+      } else {
+        expandedLayers.add(layerKey);
+      }
+      renderProtocolGrid();
+    }
+
+    // 选择层的所有协议
+    function selectLayerAll(layerKey) {
+      const layer = protocolLayers[layerKey];
+      layer.protocols.forEach(protocol => selectedProtocols.add(protocol));
+      updateUI();
+    }
+
+    // 取消选择层的所有协议
+    function deselectLayerAll(layerKey) {
+      const layer = protocolLayers[layerKey];
+      layer.protocols.forEach(protocol => selectedProtocols.delete(protocol));
+      updateUI();
+    }
+
+    // 切换视图模式
+    function toggleViewMode() {
+      viewMode = viewMode === 'compact' ? 'detailed' : 'compact';
+      document.getElementById('viewToggle').textContent = viewMode === 'compact' ? '详细视图' : '紧凑视图';
+      renderProtocolGrid();
+    }
+
+    // 搜索处理
+    function handleSearch(value) {
+      searchTerm = value;
+      renderProtocolGrid();
+    }
+
+    // 清空所有选择
+    function clearAll() {
+      selectedProtocols.clear();
+      updateUI();
+    }
+
+    // 添加自定义协议
+    function addCustomProtocol() {
+      const input = document.getElementById('customInput');
+      const value = input.value.trim();
+      if (value && !customProtocols.includes(value)) {
+        customProtocols.push(value);
+        selectedProtocols.add(value);
+        input.value = '';
+        updateUI();
+      }
+    }
+
+    // 删除自定义协议
+    function removeCustomProtocol(protocol) {
+      customProtocols = customProtocols.filter(p => p !== protocol);
+      selectedProtocols.delete(protocol);
+      updateUI();
+    }
+
+    // 处理自定义协议输入框回车
+    function handleCustomKeyPress(event) {
+      if (event.key === 'Enter') {
+        addCustomProtocol();
+      }
+    }
+
+    // 获取层的已选择数量
+    function getLayerSelectedCount(layer) {
+      return layer.protocols.filter(p => selectedProtocols.has(p)).length;
+    }
+
+    // 渲染协议网格
+    function renderProtocolGrid() {
+      const grid = document.getElementById('protocolGrid');
+      const filteredLayers = getFilteredLayers();
+      
+      grid.innerHTML = '';
+      
+      Object.entries(filteredLayers).forEach(([layerKey, layer]) => {
+        const selectedCount = getLayerSelectedCount(layer);
+        const isExpanded = expandedLayers.has(layerKey);
+        
+        const card = document.createElement('div');
+        card.className = 'protocol-card';
+        
+        card.innerHTML = `
+          <div class="protocol-header">
+            <div class="protocol-header-content">
+              <div class="protocol-info">
+                <span class="protocol-icon">${layer.icon}</span>
+                <div>
+                  <h3 class="protocol-name">${layer.name}</h3>
+                  <p class="protocol-count">${selectedCount}/${layer.protocols.length} 已选择</p>
+                </div>
+              </div>
+              <div class="protocol-actions">
+                ${selectedCount > 0 ? `<button class="btn-small btn-clear" onclick="deselectLayerAll('${layerKey}')">清空</button>` : ''}
+                <button class="btn-small btn-select" onclick="selectLayerAll('${layerKey}')">全选</button>
+                <button class="btn-toggle" onclick="toggleLayer('${layerKey}')">${isExpanded ? '⬇️' : '➡️'}</button>
+              </div>
+            </div>
+            <div class="progress-bg">
+              <div class="progress-bar" style="width: ${(selectedCount / layer.protocols.length) * 100}%"></div>
+            </div>
+          </div>
+          ${isExpanded ? `
+            <div class="protocol-list">
+              ${viewMode === 'compact' ? 
+                `<div class="compact-view">
+                  ${layer.protocols.map(protocol => 
+                    `<button class="protocol-btn ${selectedProtocols.has(protocol) ? 'protocol-btn-selected' : 'protocol-btn-unselected'} ${protocolInfo[protocol] ? 'has-tooltip' : ''}" 
+                            onclick="toggleProtocol('${protocol}')"
+                            onmouseenter="showTooltip(event, '${protocol}')"
+                            onmouseleave="hideTooltip()">${protocol}</button>`
+                  ).join('')}
+                </div>` :
+                `<div class="detailed-view">
+                  ${layer.protocols.map(protocol => 
+                    `<div class="protocol-item ${protocolInfo[protocol] ? 'has-tooltip' : ''}" 
+                          onclick="toggleProtocol('${protocol}')"
+                          onmouseenter="showTooltip(event, '${protocol}')"
+                          onmouseleave="hideTooltip()">
+                      <input type="checkbox" class="protocol-checkbox" ${selectedProtocols.has(protocol) ? 'checked' : ''}>
+                      <span class="protocol-label">${protocol}</span>
+                    </div>`
+                  ).join('')}
+                </div>`
+              }
+            </div>
+          ` : ''}
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    // 更新UI
+    function updateUI() {
+      updateSummary();
+      updateCustomTags();
+      updateConfirmButton();
+      renderProtocolGrid();
+    }
+
+    // 更新摘要
+    function updateSummary() {
+      const summary = document.getElementById('summary');
+      const count = document.getElementById('summaryCount');
+      const tags = document.getElementById('summaryTags');
+      
+      if (selectedProtocols.size > 0) {
+        summary.classList.remove('hidden');
+        count.textContent = `已选择 ${selectedProtocols.size} 个协议`;
+        
+        const protocolArray = Array.from(selectedProtocols);
+        tags.innerHTML = protocolArray.slice(0, 10).map(protocol => 
+          `<span class="tag ${customProtocols.includes(protocol) ? 'tag-custom' : ''}">${protocol}</span>`
+        ).join('') + 
+        (selectedProtocols.size > 10 ? `<span class="tag">+${selectedProtocols.size - 10} 更多...</span>` : '');
+      } else {
+        summary.classList.add('hidden');
+      }
+    }
+
+    // 更新自定义协议标签
+    function updateCustomTags() {
+      const tags = document.getElementById('customTags');
+      tags.innerHTML = customProtocols.map(protocol => 
+        `<span class="tag tag-custom">
+          ${protocol}
+          <span class="tag-remove" onclick="removeCustomProtocol('${protocol}')">❌</span>
+        </span>`
+      ).join('');
+    }
+
+    // 更新确认按钮
+    function updateConfirmButton() {
+      const btn = document.getElementById('confirmBtn');
+      btn.textContent = `确认选择 (${selectedProtocols.size})`;
+    }
+
+    // 初始化
+    function init() {
+      renderProtocolGrid();
+      updateUI();
+      
+      // 如果启用了自动展开，展开所有层
+      if (autoExpand) {
+        expandedLayers = new Set(Object.keys(protocolLayers));
+        renderProtocolGrid();
+      }
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

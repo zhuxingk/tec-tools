@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>协议选择器 - 完全离线演示</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f9fafb;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+    }
+
+    .header-card {
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      font-size: 14px;
+      background: #f3f4f6;
+      color: #6b7280;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+    }
+
+    .summary-card {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .summary-count {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e40af;
+    }
+
+    .clear-link {
+      font-size: 12px;
+      color: #2563eb;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .clear-link:hover {
+      color: #1d4ed8;
+    }
+
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .tag-custom {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .tag-remove {
+      margin-left: 4px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .tag-remove:hover {
+      color: #374151;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .protocol-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+    }
+
+    .protocol-header {
+      padding: 16px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .protocol-header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .protocol-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .protocol-icon {
+      font-size: 18px;
+    }
+
+    .protocol-name {
+      font-weight: 500;
+      color: #1f2937;
+    }
+
+    .protocol-count {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .protocol-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-clear {
+      color: #dc2626;
+      background: transparent;
+    }
+
+    .btn-clear:hover {
+      background: #fef2f2;
+    }
+
+    .btn-select {
+      color: #2563eb;
+      background: transparent;
+    }
+
+    .btn-select:hover {
+      background: #eff6ff;
+    }
+
+    .btn-toggle {
+      padding: 4px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+
+    .btn-toggle:hover {
+      color: #6b7280;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #3b82f6;
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    .protocol-list {
+      padding: 16px;
+    }
+
+    .compact-view {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .protocol-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .protocol-btn-unselected {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .protocol-btn-unselected:hover {
+      background: #e5e7eb;
+    }
+
+    .protocol-btn-selected {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .detailed-view {
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .protocol-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .protocol-item:hover {
+      background: #f9fafb;
+    }
+
+    .protocol-checkbox {
+      width: 12px;
+      height: 12px;
+    }
+
+    .protocol-label {
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .custom-card {
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .custom-title {
+      font-weight: 500;
+      color: #1f2937;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .custom-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .custom-input {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-large {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel {
+      border: 1px solid #d1d5db;
+      color: #374151;
+      background: white;
+    }
+
+    .btn-cancel:hover {
+      background: #f9fafb;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部卡片 -->
+    <div class="card header-card">
+      <div class="header-content">
+        <div>
+          <h1 class="title">协议选择器</h1>
+          <p class="subtitle">选择需要的网络协议，支持多层协议选择和自定义协议</p>
+        </div>
+        <div>
+          <button class="btn" onclick="toggleViewMode()" id="viewToggle">详细视图</button>
+        </div>
+      </div>
+      
+      <!-- 搜索栏 -->
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="搜索协议..." onkeyup="handleSearch(this.value)">
+      </div>
+
+      <!-- 已选择协议摘要 -->
+      <div id="summary" class="summary-card hidden">
+        <div class="summary-header">
+          <span class="summary-count" id="summaryCount">已选择 0 个协议</span>
+          <span class="clear-link" onclick="clearAll()">清空全部</span>
+        </div>
+        <div class="tag-container" id="summaryTags"></div>
+      </div>
+    </div>
+
+    <!-- 协议层卡片网格 -->
+    <div class="grid" id="protocolGrid"></div>
+
+    <!-- 自定义协议卡片 -->
+    <div class="card custom-card">
+      <h3 class="custom-title">⚙️ 自定义协议</h3>
+      <div class="custom-input-row">
+        <input type="text" class="custom-input" placeholder="输入自定义协议名称..." id="customInput" onkeypress="handleCustomKeyPress(event)">
+        <button class="btn btn-success" onclick="addCustomProtocol()">➕</button>
+      </div>
+      <div class="tag-container" id="customTags"></div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions">
+      <button class="btn-large btn-cancel">取消</button>
+      <button class="btn-large btn-primary" id="confirmBtn">确认选择 (0)</button>
+    </div>
+  </div>
+
+  <script>
+    // 全局状态
+    let selectedProtocols = new Set();
+    let customProtocols = [];
+    let expandedLayers = new Set();
+    let viewMode = 'compact';
+    let searchTerm = '';
+
+    // 协议数据
+    const protocolLayers = {
+      session: {
+        name: '会话层',
+        icon: '🔗',
+        protocols: ['NetBIOS', 'RPC', 'PPTP', 'L2TP', 'SOCKS']
+      },
+      data: {
+        name: '数据链路层',
+        icon: '📡', 
+        protocols: ['Ethernet', 'PPP', 'HDLC', 'Frame Relay', 'ATM', 'WiFi', 'Bluetooth']
+      },
+      application: {
+        name: '应用层协议',
+        icon: '🌐',
+        protocols: [
+          'HTTP', 'HTTPS', 'FTP', 'SFTP', 'SSH', 'Telnet', 'SMTP', 'POP3', 'IMAP',
+          'DNS', 'DHCP', 'SNMP', 'LDAP', 'NTP', 'TFTP', 'SIP', 'RTP', 'RTSP',
+          'WebSocket', 'MQTT', 'CoAP', 'AMQP', 'XMPP', 'IRC', 'NNTP', 'Gopher',
+          'RTMP', 'HLS', 'DASH', 'WebRTC', 'GraphQL', 'gRPC', 'REST', 'SOAP'
+        ]
+      }
+    };
+
+    // 过滤协议
+    function getFilteredLayers() {
+      if (!searchTerm) return protocolLayers;
+      
+      const filtered = {};
+      Object.entries(protocolLayers).forEach(([key, layer]) => {
+        const filteredProtocols = layer.protocols.filter(protocol =>
+          protocol.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        if (filteredProtocols.length > 0) {
+          filtered[key] = { ...layer, protocols: filteredProtocols };
+        }
+      });
+      return filtered;
+    }
+
+    // 切换协议选择
+    function toggleProtocol(protocol) {
+      if (selectedProtocols.has(protocol)) {
+        selectedProtocols.delete(protocol);
+      } else {
+        selectedProtocols.add(protocol);
+      }
+      updateUI();
+    }
+
+    // 切换层展开状态
+    function toggleLayer(layerKey) {
+      if (expandedLayers.has(layerKey)) {
+        expandedLayers.delete(layerKey);
+      } else {
+        expandedLayers.add(layerKey);
+      }
+      renderProtocolGrid();
+    }
+
+    // 选择层的所有协议
+    function selectLayerAll(layerKey) {
+      const layer = protocolLayers[layerKey];
+      layer.protocols.forEach(protocol => selectedProtocols.add(protocol));
+      updateUI();
+    }
+
+    // 取消选择层的所有协议
+    function deselectLayerAll(layerKey) {
+      const layer = protocolLayers[layerKey];
+      layer.protocols.forEach(protocol => selectedProtocols.delete(protocol));
+      updateUI();
+    }
+
+    // 切换视图模式
+    function toggleViewMode() {
+      viewMode = viewMode === 'compact' ? 'detailed' : 'compact';
+      document.getElementById('viewToggle').textContent = viewMode === 'compact' ? '详细视图' : '紧凑视图';
+      renderProtocolGrid();
+    }
+
+    // 搜索处理
+    function handleSearch(value) {
+      searchTerm = value;
+      renderProtocolGrid();
+    }
+
+    // 清空所有选择
+    function clearAll() {
+      selectedProtocols.clear();
+      updateUI();
+    }
+
+    // 添加自定义协议
+    function addCustomProtocol() {
+      const input = document.getElementById('customInput');
+      const value = input.value.trim();
+      if (value && !customProtocols.includes(value)) {
+        customProtocols.push(value);
+        selectedProtocols.add(value);
+        input.value = '';
+        updateUI();
+      }
+    }
+
+    // 删除自定义协议
+    function removeCustomProtocol(protocol) {
+      customProtocols = customProtocols.filter(p => p !== protocol);
+      selectedProtocols.delete(protocol);
+      updateUI();
+    }
+
+    // 处理自定义协议输入框回车
+    function handleCustomKeyPress(event) {
+      if (event.key === 'Enter') {
+        addCustomProtocol();
+      }
+    }
+
+    // 获取层的已选择数量
+    function getLayerSelectedCount(layer) {
+      return layer.protocols.filter(p => selectedProtocols.has(p)).length;
+    }
+
+    // 渲染协议网格
+    function renderProtocolGrid() {
+      const grid = document.getElementById('protocolGrid');
+      const filteredLayers = getFilteredLayers();
+      
+      grid.innerHTML = '';
+      
+      Object.entries(filteredLayers).forEach(([layerKey, layer]) => {
+        const selectedCount = getLayerSelectedCount(layer);
+        const isExpanded = expandedLayers.has(layerKey);
+        
+        const card = document.createElement('div');
+        card.className = 'protocol-card';
+        
+        card.innerHTML = `
+          <div class="protocol-header">
+            <div class="protocol-header-content">
+              <div class="protocol-info">
+                <span class="protocol-icon">${layer.icon}</span>
+                <div>
+                  <h3 class="protocol-name">${layer.name}</h3>
+                  <p class="protocol-count">${selectedCount}/${layer.protocols.length} 已选择</p>
+                </div>
+              </div>
+              <div class="protocol-actions">
+                ${selectedCount > 0 ? `<button class="btn-small btn-clear" onclick="deselectLayerAll('${layerKey}')">清空</button>` : ''}
+                <button class="btn-small btn-select" onclick="selectLayerAll('${layerKey}')">全选</button>
+                <button class="btn-toggle" onclick="toggleLayer('${layerKey}')">${isExpanded ? '⬇️' : '➡️'}</button>
+              </div>
+            </div>
+            <div class="progress-bg">
+              <div class="progress-bar" style="width: ${(selectedCount / layer.protocols.length) * 100}%"></div>
+            </div>
+          </div>
+          ${isExpanded ? `
+            <div class="protocol-list">
+              ${viewMode === 'compact' ? 
+                `<div class="compact-view">
+                  ${layer.protocols.map(protocol => 
+                    `<button class="protocol-btn ${selectedProtocols.has(protocol) ? 'protocol-btn-selected' : 'protocol-btn-unselected'}" 
+                            onclick="toggleProtocol('${protocol}')">${protocol}</button>`
+                  ).join('')}
+                </div>` :
+                `<div class="detailed-view">
+                  ${layer.protocols.map(protocol => 
+                    `<div class="protocol-item" onclick="toggleProtocol('${protocol}')">
+                      <input type="checkbox" class="protocol-checkbox" ${selectedProtocols.has(protocol) ? 'checked' : ''}>
+                      <span class="protocol-label">${protocol}</span>
+                    </div>`
+                  ).join('')}
+                </div>`
+              }
+            </div>
+          ` : ''}
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    // 更新UI
+    function updateUI() {
+      updateSummary();
+      updateCustomTags();
+      updateConfirmButton();
+      renderProtocolGrid();
+    }
+
+    // 更新摘要
+    function updateSummary() {
+      const summary = document.getElementById('summary');
+      const count = document.getElementById('summaryCount');
+      const tags = document.getElementById('summaryTags');
+      
+      if (selectedProtocols.size > 0) {
+        summary.classList.remove('hidden');
+        count.textContent = `已选择 ${selectedProtocols.size} 个协议`;
+        
+        const protocolArray = Array.from(selectedProtocols);
+        tags.innerHTML = protocolArray.slice(0, 10).map(protocol => 
+          `<span class="tag ${customProtocols.includes(protocol) ? 'tag-custom' : ''}">${protocol}</span>`
+        ).join('') + 
+        (selectedProtocols.size > 10 ? `<span class="tag">+${selectedProtocols.size - 10} 更多...</span>` : '');
+      } else {
+        summary.classList.add('hidden');
+      }
+    }
+
+    // 更新自定义协议标签
+    function updateCustomTags() {
+      const tags = document.getElementById('customTags');
+      tags.innerHTML = customProtocols.map(protocol => 
+        `<span class="tag tag-custom">
+          ${protocol}
+          <span class="tag-remove" onclick="removeCustomProtocol('${protocol}')">❌</span>
+        </span>`
+      ).join('');
+    }
+
+    // 更新确认按钮
+    function updateConfirmButton() {
+      const btn = document.getElementById('confirmBtn');
+      btn.textContent = `确认选择 (${selectedProtocols.size})`;
+    }
+
+    // 初始化
+    function init() {
+      renderProtocolGrid();
+      updateUI();
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

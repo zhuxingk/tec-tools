@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试数据生成器</title>
+  <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+      
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          min-height: 100vh;
+          padding: 20px;
+      }
+      
+      .container {
+          max-width: 1200px;
+          margin: 0 auto;
+          background: white;
+          border-radius: 15px;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+          overflow: hidden;
+      }
+      
+      .header {
+          background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+          color: white;
+          padding: 30px;
+          text-align: center;
+      }
+      
+      .header h1 {
+          font-size: 2.5em;
+          margin-bottom: 10px;
+      }
+      
+      .header p {
+          font-size: 1.1em;
+          opacity: 0.9;
+      }
+      
+      .content {
+          padding: 30px;
+      }
+      
+      .generator-section {
+          margin-bottom: 40px;
+          border: 2px solid #f0f0f0;
+          border-radius: 10px;
+          padding: 25px;
+          transition: all 0.3s ease;
+      }
+      
+      .generator-section:hover {
+          border-color: #4facfe;
+          box-shadow: 0 5px 15px rgba(79, 172, 254, 0.1);
+      }
+      
+      .section-title {
+          font-size: 1.5em;
+          color: #333;
+          margin-bottom: 20px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+      }
+      
+      .section-title::before {
+          content: "🎯";
+          font-size: 1.2em;
+      }
+      
+      .controls {
+          display: flex;
+          gap: 15px;
+          margin-bottom: 20px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+      
+      .btn {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border: none;
+          padding: 12px 25px;
+          border-radius: 25px;
+          cursor: pointer;
+          font-size: 16px;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+      
+      .btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+      }
+      
+      .btn:active {
+          transform: translateY(0);
+      }
+      
+      .btn-secondary {
+          background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+          color: #333;
+      }
+      
+      select {
+          padding: 10px 15px;
+          border: 2px solid #e0e0e0;
+          border-radius: 8px;
+          font-size: 16px;
+          background: white;
+          cursor: pointer;
+      }
+      
+      select:focus {
+          outline: none;
+          border-color: #4facfe;
+      }
+      
+      .output {
+          background: #f8f9fa;
+          border: 2px solid #e9ecef;
+          border-radius: 10px;
+          padding: 20px;
+          min-height: 120px;
+          font-family: 'Courier New', monospace;
+          font-size: 14px;
+          line-height: 1.6;
+          white-space: pre-wrap;
+          position: relative;
+          overflow-y: auto;
+          max-height: 300px;
+      }
+      
+      .output:empty::before {
+          content: "点击生成按钮开始生成数据...";
+          color: #999;
+          font-style: italic;
+      }
+      
+      .copy-btn {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          background: #28a745;
+          color: white;
+          border: none;
+          padding: 8px 15px;
+          border-radius: 5px;
+          cursor: pointer;
+          font-size: 12px;
+          opacity: 0.8;
+          transition: opacity 0.3s ease;
+      }
+      
+      .copy-btn:hover {
+          opacity: 1;
+      }
+      
+      .network-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 15px;
+          margin-top: 15px;
+      }
+      
+      .network-item {
+          background: white;
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          padding: 15px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+      }
+      
+      .network-item:hover {
+          background: #f0f8ff;
+          border-color: #4facfe;
+          transform: translateY(-2px);
+      }
+      
+      .network-item h4 {
+          color: #333;
+          margin-bottom: 8px;
+          font-size: 14px;
+      }
+      
+      .network-item .value {
+          font-family: 'Courier New', monospace;
+          color: #666;
+          font-size: 13px;
+          word-break: break-all;
+      }
+      
+      .toast {
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: #28a745;
+          color: white;
+          padding: 15px 25px;
+          border-radius: 8px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+          transform: translateX(400px);
+          transition: transform 0.3s ease;
+          z-index: 1000;
+      }
+      
+      .toast.show {
+          transform: translateX(0);
+      }
+      
+      @media (max-width: 768px) {
+          .controls {
+              flex-direction: column;
+              align-items: stretch;
+          }
+          
+          .btn {
+              width: 100%;
+          }
+          
+          .network-grid {
+              grid-template-columns: 1fr;
+          }
+      }
+  </style>
+</head>
+<body>
+  <div class="container">
+      <div class="header">
+          <h1>🚀 测试数据生成器</h1>
+          <p>快速生成各种格式的测试数据，提升开发效率</p>
+      </div>
+      
+      <div class="content">
+          <!-- 网络数据生成 -->
+          <div class="generator-section">
+              <div class="section-title">网络数据生成</div>
+              <div class="controls">
+                  <button class="btn" onclick="generateNetworkData()">生成网络数据</button>
+                  <select id="networkCount">
+                      <option value="5">5组数据</option>
+                      <option value="10">10组数据</option>
+                      <option value="15">15组数据</option>
+                      <option value="20">20组数据</option>
+                  </select>
+              </div>
+              <div id="networkGrid" class="network-grid"></div>
+          </div>
+          
+          <!-- 人名生成 -->
+          <div class="generator-section">
+              <div class="section-title">人名生成</div>
+              <div class="controls">
+                  <button class="btn" onclick="generateNames()">生成人名</button>
+                  <select id="nameType">
+                      <option value="random">随机中文名</option>
+                      <option value="classic">名著人名</option>
+                      <option value="english">英文名</option>
+                  </select>
+                  <select id="nameCount">
+                      <option value="10">10个</option>
+                      <option value="20">20个</option>
+                      <option value="30">30个</option>
+                  </select>
+              </div>
+              <div class="output" id="nameOutput">
+                  <button class="copy-btn" onclick="copyToClipboard('nameOutput')">复制</button>
+              </div>
+          </div>
+          
+          <!-- MAC地址生成 -->
+          <div class="generator-section">
+              <div class="section-title">MAC地址生成</div>
+              <div class="controls">
+                  <button class="btn" onclick="generateMAC()">生成MAC地址</button>
+                  <select id="macCount">
+                      <option value="10">10个</option>
+                      <option value="20">20个</option>
+                      <option value="30">30个</option>
+                  </select>
+              </div>
+              <div class="output" id="macOutput">
+                  <button class="copy-btn" onclick="copyToClipboard('macOutput')">复制</button>
+              </div>
+          </div>
+          
+          <!-- UUID生成 -->
+          <div class="generator-section">
+              <div class="section-title">UUID生成</div>
+              <div class="controls">
+                  <button class="btn" onclick="generateUUID()">生成UUID</button>
+                  <select id="uuidCount">
+                      <option value="10">10个</option>
+                      <option value="20">20个</option>
+                      <option value="30">30个</option>
+                  </select>
+                  <select id="uuidFormat">
+                      <option value="standard">标准格式</option>
+                      <option value="uppercase">大写</option>
+                      <option value="nohyphen">无连字符</option>
+                  </select>
+              </div>
+              <div class="output" id="uuidOutput">
+                  <button class="copy-btn" onclick="copyToClipboard('uuidOutput')">复制</button>
+              </div>
+          </div>
+      </div>
+  </div>
+  
+  <div id="toast" class="toast"></div>
+
+  <script>
+      // 名著人名数据
+      const classicNames = [
+          // 红楼梦
+          '贾宝玉', '林黛玉', '薛宝钗', '王熙凤', '贾母', '王夫人', '薛姨妈', '史湘云',
+          '妙玉', '贾迎春', '贾探春', '贾惜春', '李纨', '巧姐', '秦可卿', '尤三姐',
+          // 水浒传
+          '宋江', '卢俊义', '吴用', '公孙胜', '关胜', '林冲', '秦明', '呼延灼',
+          '花荣', '柴进', '李应', '朱仝', '鲁智深', '武松', '董平', '张清',
+          // 西游记
+          '孙悟空', '猪八戒', '沙悟净', '唐三藏', '白龙马', '观音菩萨', '如来佛祖', '玉皇大帝',
+          // 三国演义
+          '刘备', '关羽', '张飞', '诸葛亮', '曹操', '孙权', '周瑜', '司马懿',
+          '赵云', '马超', '黄忠', '魏延', '姜维', '邓艾', '陆逊', '吕布'
+      ];
+      
+      const englishNames = [
+          'James Smith', 'Mary Johnson', 'Robert Williams', 'Patricia Brown', 'John Jones',
+          'Jennifer Garcia', 'Michael Miller', 'Linda Davis', 'William Rodriguez', 'Elizabeth Wilson',
+          'David Martinez', 'Barbara Anderson', 'Richard Taylor', 'Susan Thomas', 'Joseph Jackson',
+          'Jessica White', 'Thomas Harris', 'Sarah Martin', 'Christopher Garcia', 'Karen Clark',
+          'Charles Rodriguez', 'Nancy Lewis', 'Daniel Lee', 'Lisa Walker', 'Matthew Hall',
+          'Betty Allen', 'Anthony Young', 'Helen Hernandez', 'Mark King', 'Donna Wright'
+      ];
+      
+      const chineseSurnames = ['王', '李', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗'];
+      const chineseGivenNames = ['伟', '芳', '娜', '秀英', '敏', '静', '丽', '强', '磊', '军', '洋', '勇', '艳', '杰', '娟', '涛', '明', '超', '秀兰', '霞'];
+      
+      // 生成随机IP
+      function generateIP() {
+          return `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
+      }
+      
+      // 生成随机端口
+      function generatePort() {
+          return Math.floor(Math.random() * 65535) + 1;
+      }
+      
+      // 生成API接口后缀
+      function generateAPIPath() {
+          const paths = ['/api/users', '/api/data', '/api/login', '/api/logout', '/api/products', '/api/orders', '/api/search', '/api/upload', '/api/download', '/api/status'];
+          const subPaths = ['', '/list', '/detail', '/create', '/update', '/delete', '/info'];
+          return paths[Math.floor(Math.random() * paths.length)] + subPaths[Math.floor(Math.random() * subPaths.length)];
+      }
+      
+      // 生成网络数据
+      function generateNetworkData() {
+          const count = parseInt(document.getElementById('networkCount').value);
+          const container = document.getElementById('networkGrid');
+          container.innerHTML = '';
+          
+          for (let i = 0; i < count; i++) {
+              const ip = generateIP();
+              const port = generatePort();
+              const protocol = Math.random() > 0.5 ? 'https' : 'http';
+              const apiPath = generateAPIPath();
+              
+              const item = document.createElement('div');
+              item.className = 'network-item';
+              item.innerHTML = `
+                  <h4>数据组 ${i + 1}</h4>
+                  <div class="value">IP: ${ip}</div>
+                  <div class="value">IP+端口: ${ip}:${port}</div>
+                  <div class="value">完整URL: ${protocol}://${ip}:${port}${apiPath}</div>
+              `;
+              
+              item.onclick = () => {
+                  const text = `IP: ${ip}\nIP+端口: ${ip}:${port}\n完整URL: ${protocol}://${ip}:${port}${apiPath}`;
+                  copyText(text);
+              };
+              
+              container.appendChild(item);
+          }
+      }
+      
+      // 生成人名
+      function generateNames() {
+          const type = document.getElementById('nameType').value;
+          const count = parseInt(document.getElementById('nameCount').value);
+          const output = document.getElementById('nameOutput');
+          let names = [];
+          
+          if (type === 'classic') {
+              for (let i = 0; i < count; i++) {
+                  names.push(classicNames[Math.floor(Math.random() * classicNames.length)]);
+              }
+          } else if (type === 'english') {
+              for (let i = 0; i < count; i++) {
+                  names.push(englishNames[Math.floor(Math.random() * englishNames.length)]);
+              }
+          } else {
+              for (let i = 0; i < count; i++) {
+                  const surname = chineseSurnames[Math.floor(Math.random() * chineseSurnames.length)];
+                  const givenName = chineseGivenNames[Math.floor(Math.random() * chineseGivenNames.length)];
+                  const givenName2 = Math.random() > 0.5 ? chineseGivenNames[Math.floor(Math.random() * chineseGivenNames.length)] : '';
+                  names.push(surname + givenName + givenName2);
+              }
+          }
+          
+          output.textContent = names.join('\n');
+      }
+      
+      // 生成MAC地址
+      function generateMAC() {
+          const count = parseInt(document.getElementById('macCount').value);
+          const output = document.getElementById('macOutput');
+          let macs = [];
+          
+          for (let i = 0; i < count; i++) {
+              let mac = '';
+              for (let j = 0; j < 6; j++) {
+                  if (j > 0) mac += ':';
+                  mac += Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase();
+              }
+              macs.push(mac);
+          }
+          
+          output.textContent = macs.join('\n');
+      }
+      
+      // 生成UUID
+      function generateUUID() {
+          const count = parseInt(document.getElementById('uuidCount').value);
+          const format = document.getElementById('uuidFormat').value;
+          const output = document.getElementById('uuidOutput');
+          let uuids = [];
+          
+          for (let i = 0; i < count; i++) {
+              let uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                  const r = Math.random() * 16 | 0;
+                  const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                  return v.toString(16);
+              });
+              
+              if (format === 'uppercase') {
+                  uuid = uuid.toUpperCase();
+              } else if (format === 'nohyphen') {
+                  uuid = uuid.replace(/-/g, '');
+              }
+              
+              uuids.push(uuid);
+          }
+          
+          output.textContent = uuids.join('\n');
+      }
+      
+      // 复制到剪贴板
+      function copyToClipboard(elementId) {
+          const element = document.getElementById(elementId);
+          const text = element.textContent;
+          copyText(text);
+      }
+      
+      function copyText(text) {
+          navigator.clipboard.writeText(text).then(() => {
+              showToast('已复制到剪贴板！');
+          }).catch(() => {
+              // 降级方案
+              const textArea = document.createElement('textarea');
+              textArea.value = text;
+              document.body.appendChild(textArea);
+              textArea.select();
+              document.execCommand('copy');
+              document.body.removeChild(textArea);
+              showToast('已复制到剪贴板！');
+          });
+      }
+      
+      // 显示提示消息
+      function showToast(message) {
+          const toast = document.getElementById('toast');
+          toast.textContent = message;
+          toast.classList.add('show');
+          setTimeout(() => {
+              toast.classList.remove('show');
+          }, 2000);
+      }
+      
+      // 页面加载完成后自动生成一些示例数据
+      window.onload = function() {
+          generateNetworkData();
+      };
+  </script>
+</body>
+</html>
